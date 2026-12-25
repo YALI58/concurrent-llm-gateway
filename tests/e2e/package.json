@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e": "node ui-static-check.mjs"
+    "test:e2e": "node ui-static-check.mjs",
+    "test:live": "node ui-live-check.mjs",
+    "test:mechanics": "node mechanics-check.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^23.0.0"

@@ -126,4 +126,18 @@ public class GatewayService {
     public BudgetLedger budget() {
         return budget;
     }
+
+    public TokenBucketRateLimiter rateLimiter() {
+        return rateLimiter;
+    }
+
+    public BulkheadExecutor bulkhead() {
+        return bulkhead;
+    }
+
+    public CircuitBreaker breaker(String channel) {
+        return breakers.computeIfAbsent(channel, k ->
+                new CircuitBreaker(props.getBreakerWindow(), props.getBreakerThreshold(),
+                        props.getBreakerOpenMs(), props.getHalfOpenProbeLimit()));
+    }
 }

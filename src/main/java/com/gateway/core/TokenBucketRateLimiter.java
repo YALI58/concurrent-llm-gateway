@@ -15,6 +15,9 @@ public class TokenBucketRateLimiter {
     private final double refillPerSecond;
     private final AtomicLong tokensNano;
     private final AtomicLong lastRefillNano;
+    private final AtomicLong attempts = new AtomicLong();
+    private final AtomicLong grants = new AtomicLong();
+    private final AtomicLong casRetries = new AtomicLong();
 
     public TokenBucketRateLimiter(long capacityTokens, double refillPerSecond) {
         this.capacityNano = capacityTokens * SCALE;
@@ -24,6 +27,7 @@ public class TokenBucketRateLimiter {
     }
 
     public boolean tryAcquire() {
+        attempts.incrementAndGet();
         while (true) {
             long now = System.nanoTime();
             long last = lastRefillNano.get();
@@ -36,11 +40,19 @@ public class TokenBucketRateLimiter {
                 if (now != last) {
                     lastRefillNano.compareAndSet(last, now);
                 }
+                grants.incrementAndGet();
                 return true;
             }
-            // CAS 竞争输：重读重试
+            // CAS 竞争输：重读重试（计数=竞争强度）
+            casRetries.incrementAndGet();
         }
     }
+
+    public long capacity() { return capacityNano / SCALE; }
+    public double refillPerSecond() { return refillPerSecond; }
+    public long attempts() { return attempts.get(); }
+    public long grants() { return grants.get(); }
+    public long casRetries() { return casRetries.get(); }
 
     /** 当前可用整令牌数（含 refill 推算，只读快照） */
     public long availableTokens() {

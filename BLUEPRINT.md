@@ -24,7 +24,8 @@ request → 限流 acquire → 熔断检查 → 舱壁 submit(通道池) → moc
 ## §4 文件清单
 pom.xml · GatewayApplication · core/{TokenBucketRateLimiter, CircuitBreaker, BulkheadExecutor, BudgetLedger, RetryPolicy, MockLlmDownstream, GatewayService} · web/{GatewayController, TelemetryHeaders, EventStream(SSE)} · resources/application.yaml · resources/static/{index.html, tokens.css, app.js} · tests/{BudgetLedgerConcurrencyTest, CircuitBreakerStateTest, BulkheadIsolationTest, TokenBucketRateLimiterTest, GatewayLoadTest, UiSignatureTest(e2e)} · scripts/loadtest.sh · BLUEPRINT/SIGNATURE/README/.gitignore
 
-## §5 批次
+## §5 批次（delta：批 7 机制检视页，用户要求「后果页+机制页」双页）
+- B7 并发机制检视页：原语内建计数器（CAS 重试/线程池活跃/队列占用/熔断转换次数）+ GET /gateway/mechanics + static/mechanics.html（两页互链）
 - B1 并发原语+并发单测（mvn test 可跑）
 - B2 网关服务+REST+mock 下游+遥测头（curl 可跑）
 - B3 压测验收（JUnit load + loadtest.sh 出 SC1-SC5 数字）

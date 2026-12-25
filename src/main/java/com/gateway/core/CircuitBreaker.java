@@ -23,6 +23,9 @@ public class CircuitBreaker {
     private final AtomicInteger ringIndex = new AtomicInteger();
     private volatile long openedAtNano;
     private final AtomicInteger halfOpenProbes = new AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicLong trips = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong halfOpens = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong closes = new java.util.concurrent.atomic.AtomicLong();
 
     public CircuitBreaker(int windowSize, double failureThreshold, long openMillis, int halfOpenProbeLimit) {
         this.windowSize = windowSize;
@@ -41,6 +44,7 @@ public class CircuitBreaker {
         if (s == State.OPEN && System.nanoTime() - openedAtNano > openMillis * 1_000_000L) {
             if (state.compareAndSet(State.OPEN, State.HALF_OPEN)) {
                 halfOpenProbes.set(0);
+                halfOpens.incrementAndGet();
             }
             return state.get();
         }
@@ -59,6 +63,7 @@ public class CircuitBreaker {
         if (state.get() == State.HALF_OPEN) {
             if (state.compareAndSet(State.HALF_OPEN, State.CLOSED)) {
                 resetWindow();
+                closes.incrementAndGet();
             }
             return;
         }
@@ -95,7 +100,18 @@ public class CircuitBreaker {
     private void trip() {
         if (state.compareAndSet(State.CLOSED, State.OPEN) || state.compareAndSet(State.HALF_OPEN, State.OPEN)) {
             openedAtNano = System.nanoTime();
+            trips.incrementAndGet();
         }
+    }
+
+    public long trips() { return trips.get(); }
+    public long halfOpens() { return halfOpens.get(); }
+    public long closes() { return closes.get(); }
+    public int windowSeen() { return Math.min(ringIndex.get(), windowSize); }
+    public int windowFailures() {
+        int f = 0;
+        for (AtomicBoolean b : ring) if (b.get()) f++;
+        return f;
     }
 
     private void resetWindow() {

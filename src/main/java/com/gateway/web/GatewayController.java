@@ -104,6 +104,48 @@ public class GatewayController {
         return emitter;
     }
 
+    /** 并发机制检视快照：CAS 重试 / 线程池 / 队列 / 熔断转换（机制页数据源） */
+    @GetMapping("/mechanics")
+    public Map<String, Object> mechanics() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        var rl = service.rateLimiter();
+        Map<String, Object> rate = new LinkedHashMap<>();
+        rate.put("capacity", rl.capacity());
+        rate.put("refillPerSecond", rl.refillPerSecond());
+        rate.put("available", rl.availableTokens());
+        rate.put("attempts", rl.attempts());
+        rate.put("grants", rl.grants());
+        rate.put("casRetries", rl.casRetries());
+        out.put("rateLimiter", rate);
+
+        var b = service.budget();
+        Map<String, Object> budget = new LinkedHashMap<>();
+        budget.put("remaining", b.remaining());
+        budget.put("cap", props.getBudgetDaily());
+        budget.put("attempts", b.attempts());
+        budget.put("grants", b.grants());
+        budget.put("casRetries", b.casRetries());
+        out.put("budget", budget);
+
+        Map<String, Object> bulkhead = new LinkedHashMap<>();
+        Map<String, Object> breakers = new LinkedHashMap<>();
+        for (String c : CHANNELS) {
+            bulkhead.put(c, service.bulkhead().snapshot(c));
+            var cb = service.breaker(c);
+            Map<String, Object> bm = new LinkedHashMap<>();
+            bm.put("state", cb.state().name());
+            bm.put("trips", cb.trips());
+            bm.put("halfOpens", cb.halfOpens());
+            bm.put("closes", cb.closes());
+            bm.put("windowSeen", cb.windowSeen());
+            bm.put("windowFailures", cb.windowFailures());
+            breakers.put(c, bm);
+        }
+        out.put("bulkhead", bulkhead);
+        out.put("breakers", breakers);
+        return out;
+    }
+
     @GetMapping("/health")
     public Map<String, String> health() {
         return Map.of("status", "ok", "service", "concurrent-llm-gateway");

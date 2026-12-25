@@ -11,6 +11,9 @@ public class BudgetLedger {
 
     private final long initial;
     private final AtomicLong remaining;
+    private final AtomicLong attempts = new AtomicLong();
+    private final AtomicLong grants = new AtomicLong();
+    private final AtomicLong casRetries = new AtomicLong();
 
     public BudgetLedger(long budget) {
         this.initial = budget;
@@ -21,16 +24,23 @@ public class BudgetLedger {
         if (n <= 0) {
             throw new IllegalArgumentException("扣减量必须为正");
         }
+        attempts.incrementAndGet();
         while (true) {
             long cur = remaining.get();
             if (cur < n) {
                 return false;
             }
             if (remaining.compareAndSet(cur, cur - n)) {
+                grants.incrementAndGet();
                 return true;
             }
+            casRetries.incrementAndGet();
         }
     }
+
+    public long attempts() { return attempts.get(); }
+    public long grants() { return grants.get(); }
+    public long casRetries() { return casRetries.get(); }
 
     public long remaining() {
         return remaining.get();
