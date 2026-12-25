@@ -35,10 +35,13 @@ public class GatewayController {
 
     private final GatewayService service;
     private final GatewayEvents events;
+    private final com.gateway.core.GatewayProps props;
 
-    public GatewayController(GatewayService service, GatewayEvents events) {
+    public GatewayController(GatewayService service, GatewayEvents events,
+                             com.gateway.core.GatewayProps props) {
         this.service = service;
         this.events = events;
+        this.props = props;
     }
 
     @PostMapping("/call")
@@ -81,6 +84,7 @@ public class GatewayController {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("channels", channels);
         out.put("budgetRemaining", service.budget().remaining());
+        out.put("budgetCap", props.getBudgetDaily());
         return out;
     }
 

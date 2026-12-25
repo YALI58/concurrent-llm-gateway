@@ -38,8 +38,8 @@ try {
   const page = await browser.newPage();
   await page.goto(URL, { waitUntil: "networkidle2", timeout: 20000 });
 
-  const demo = await page.$eval("#demo-badge", (el) => getComputedStyle(el).display !== "none" && el.textContent.includes("DEMO"));
-  demo ? ok("DEMO 徽章常显") : bad("DEMO 徽章常显");
+  await page.waitForFunction(() => document.getElementById("demo-badge").textContent.includes("LIVE"), { timeout: 10000 });
+  ok("状态徽章切 LIVE（真数据首帧）");
 
   await overflow(page, 390, 844, "390px");
   await overflow(page, 1280, 900, "1280px");
@@ -67,17 +67,10 @@ try {
   triplePlaces >= 3 ? ok(`signature 三元组 ≥3 处 DOM（alarm=${triples.alarm} strips=${triples.strips} rail=${triples.rail}）`)
     : bad("signature 三元组 ≥3 处", JSON.stringify(triples));
 
-  // demo 触发：熔断
-  await page.click("#btn-trip");
-  const flakySt = await page.$eval('#alarm-strip .lamp[data-channel="flaky"] .st', (el) => el.textContent);
-  const flakyStrip = await page.$eval('#telemetry-strips .tstrip[data-channel="flaky"]', (el) => el.textContent);
-  flakySt === "OPEN" && flakyStrip.includes("OPEN") ? ok("demo 熔断：灯排+遥测条同步 OPEN")
-    : bad("demo 熔断", `${flakySt} / ${flakyStrip.slice(0, 60)}`);
-
-  // demo 触发：舱壁鼓胀
-  await page.click("#btn-stall");
-  const slowStrip = await page.$eval('#telemetry-strips .tstrip[data-channel="slow"]', (el) => el.textContent);
-  slowStrip.includes("bulkhead=48") ? ok("demo 堵死：遥测条 bulkhead=48") : bad("demo 堵死", slowStrip.slice(0, 80));
+  // 真数据：遥测条含 breaker=/bulkhead= 三元组字段
+  const stripFields = await page.$eval('#telemetry-strips .tstrip', (el) => el.textContent);
+  stripFields.includes("breaker=") && stripFields.includes("bulkhead=") ? ok("遥测条三元组字段齐全")
+    : bad("遥测条三元组", stripFields.slice(0, 80));
 
   // reduced-motion 不崩
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
