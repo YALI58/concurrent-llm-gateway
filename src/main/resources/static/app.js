@@ -140,11 +140,26 @@ function renderRail() {
 
 function renderAll() { renderAlarmStrip(); renderTelemetryStrips(); renderRail(); }
 
-/* ---------- canvas 舞台（视觉层：状态驱动，非装饰） ---------- */
+/* ---------- canvas 舞台（视觉层：差异放大，肉眼可分） ----------
+ * 流速/密度编码真实指标：速度 ∝ 1/p99（fast 飞、slow 爬，差一个数量级）；
+ * 密度按通道配额；flaky 粒子中途爆裂=失败可见；stall 不流+大鼓胀脉冲；dead 环前堆积弹回 */
 const canvas = $("stage");
 const ctx = canvas.getContext("2d");
 const particles = CHANNELS.map(() => []);
 let sparks = [];
+
+const SPAWN_PROB = { fast: 0.85, slow: 0.22, flaky: 0.5, stall: 0, dead: 0 };
+const CAP = { fast: 42, slow: 8, flaky: 20, stall: 0, dead: 0 };
+
+// 速度档：由真实 p99 反推（ms 越大爬越慢）， clamp 到肉眼可辨的区间
+function velOf(ch) {
+  const p99 = Math.max(state.channels[ch].p99, 40);
+  return Math.min(3.4, Math.max(0.28, 300 / p99));
+}
+function speedWord(ch) {
+  const v = velOf(ch);
+  return v > 2 ? "·快" : v < 0.6 ? "·慢" : "·中";
+}
 
 function drawFrame() {
   const W = canvas.width, H = canvas.height;
@@ -158,35 +173,49 @@ function drawFrame() {
     ctx.beginPath(); ctx.moveTo(ringX, cy - 14); ctx.lineTo(W - 20, cy - 14);
     ctx.moveTo(ringX, cy + 14); ctx.lineTo(W - 20, cy + 14); ctx.stroke();
     if (s.queue > 0) {
-      ctx.fillStyle = "rgba(217,119,6,0.25)";
-      ctx.beginPath(); ctx.ellipse(ringX - 20, cy, 26 + Math.min(s.queue, 40), 16, 0, 0, Math.PI * 2); ctx.fill();
+      // 鼓胀随队列放大 + 脉冲（堵死可视化强化）
+      const pulse = 1 + 0.15 * Math.sin(Date.now() / 200);
+      ctx.fillStyle = "rgba(217,119,6,0.3)";
+      ctx.beginPath(); ctx.ellipse(ringX - 24, cy, (30 + Math.min(s.queue, 64)) * pulse, 18, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.strokeStyle = s.st === "OPEN" ? "#EF4444" : s.st === "HALF_OPEN" ? "#D97706" : "#22C55E";
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(ringX, cy, 18, 0, Math.PI * 2); ctx.stroke();
     if (s.st === "OPEN") { ctx.beginPath(); ctx.moveTo(ringX - 12, cy); ctx.lineTo(ringX + 12, cy); ctx.stroke(); }
     const ps = particles[i];
-    if (s.st !== "OPEN" && ps.length < 14 && Math.random() < 0.4) {
-      ps.push({ x: 0, y: (Math.random() - 0.5) * 8, v: 1.5 + Math.random() * 2 });
+    const cap = CAP[ch] || 0;
+    if (s.st !== "OPEN" && cap > 0 && ps.length < cap && Math.random() < (SPAWN_PROB[ch] || 0)) {
+      ps.push({ x: 0, y: (Math.random() - 0.5) * 8, v: velOf(ch) * (0.8 + Math.random() * 0.4), dead: false });
     }
-    for (const p of ps) {
+    for (let pi = ps.length - 1; pi >= 0; pi--) {
+      const p = ps[pi];
       const blocked = s.st === "OPEN";
       if (!blocked) p.x += p.v;
+      // flaky：粒子中途爆裂=失败可见（灰火花），体现"时好时坏"
+      if (ch === "flaky" && !p.dead && p.x > 20 && Math.random() < 0.015) {
+        p.dead = true;
+        sparks.push({ x: ringX + p.x * 3, y: cy, life: 10, gray: true });
+        ps.splice(pi, 1);
+        continue;
+      }
       const px = ringX + p.x * 3;
-      if (px > W - 20) { p.x = 0; continue; }
+      if (px > W - 20) { ps.splice(pi, 1); continue; }
       ctx.fillStyle = blocked ? "#EF4444" : "#22C55E";
       ctx.beginPath(); ctx.arc(blocked ? ringX - 6 - Math.random() * 4 : px, cy + p.y, 2.5, 0, Math.PI * 2); ctx.fill();
-      if (blocked && Math.random() < 0.1) sparks.push({ x: ringX - 6, y: cy, life: 12 });
+      if (blocked && Math.random() < 0.12) sparks.push({ x: ringX - 6, y: cy, life: 12 });
     }
     // 画布标注（explain-plain-first：人话在前，术语不进画布）
     const plain = s.st === "OPEN" ? "被停" : s.st === "HALF_OPEN" ? "试探中" : "正常";
     ctx.fillStyle = s.st === "OPEN" ? "#EF4444" : s.st === "HALF_OPEN" ? "#D97706" : "#94A3B8";
     ctx.font = "10px monospace";
-    ctx.fillText(`${ch} ${plain}${s.queue > 0 ? " · 堵了" + s.queue : ""}`, 12, cy + 4);
+    const speed = (SPAWN_PROB[ch] || 0) > 0 ? " " + speedWord(ch) : " ·不流";
+    ctx.fillText(`${ch} ${plain}${speed}${s.queue > 0 ? " · 堵了" + s.queue : ""}`, 12, cy + 4);
   });
   sparks = sparks.filter((sp) => sp.life-- > 0);
   for (const sp of sparks) {
-    ctx.fillStyle = `rgba(239,68,68,${sp.life / 12})`;
+    ctx.fillStyle = sp.gray
+      ? `rgba(148,163,184,${sp.life / 10})`
+      : `rgba(239,68,68,${sp.life / 12})`;
     ctx.fillRect(sp.x + (Math.random() - 0.5) * 8, sp.y + (Math.random() - 0.5) * 8, 2, 2);
   }
   const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 300);
