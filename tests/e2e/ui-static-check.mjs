@@ -57,6 +57,20 @@ try {
   });
   hits.length === 0 ? ok("控件命中 + 44px 高度") : bad("控件命中 + 44px", hits.join(","));
 
+  // 自解释层：图例 + 新手引导 + 白话 gloss
+  const legendN = await page.$$eval("#legend .li", (els) => els.length);
+  legendN >= 8 ? ok(`图例 ${legendN} 项`) : bad("图例", String(legendN));
+  const onboardShown = await page.$eval("#onboard", (el) => !el.classList.contains("hidden"));
+  if (onboardShown) {
+    await page.click("#btn-ob");
+    const hidden = await page.$eval("#onboard", (el) => el.classList.contains("hidden"));
+    hidden ? ok("新手引导可关闭") : bad("新手引导关闭");
+  } else {
+    ok("新手引导（已记住关闭状态）");
+  }
+  const gloss = await page.$eval('#telemetry-strips .tstrip .gloss', (el) => el.textContent);
+  /放行中|拒绝中|探测中/.test(gloss) ? ok(`白话 gloss：${gloss}`) : bad("白话 gloss", gloss);
+
   // signature 三元组 ≥3 处 DOM
   const triples = await page.evaluate(() => ({
     alarm: document.querySelectorAll("#alarm-strip .lamp .st").length,

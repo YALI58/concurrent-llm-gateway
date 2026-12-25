@@ -66,6 +66,36 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-s
 @media (prefers-reduced-motion: reduce) {
   #stage { /* 静态快照：app.js 检测后只渲染一帧 */ }
 }
+
+/* 自解释层：intro / 图例 / 新手引导 */
+#intro h1 { font-size: 16px; margin-bottom: 4px; }
+#intro p { color: var(--muted); font-size: 12px; margin-bottom: var(--gap); }
+#legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; margin-bottom: var(--gap); font-size: 11px; color: var(--muted); }
+#legend .li { display: flex; align-items: center; gap: 8px; }
+#legend .sw { flex: none; }
+.sw.flow { background: var(--flow); border-radius: 50%; width: 8px; height: 8px; }
+.sw.ring-c { border: 3px solid var(--flow); border-radius: 50%; }
+.sw.ring-o { border: 3px solid var(--alarm); border-radius: 50%; }
+.sw.ring-w { border: 3px solid var(--warn); border-radius: 50%; }
+.sw.bulge { background: rgba(217,119,6,.4); border-radius: 50%; width: 14px; height: 14px; }
+.sw.valve { width: 3px; background: var(--flow); border-radius: 2px; height: 14px; }
+.sw.lampg { background: var(--flow); border-radius: 50%; width: 10px; height: 10px; }
+.sw.bullet { background: linear-gradient(90deg, var(--flow) 60%, #0B1220 60%); border: 1px solid var(--border); width: 14px; height: 10px; }
+.tstrip .gloss { color: var(--flow); }
+.tstrip .gloss.bad { color: var(--alarm); }
+#onboard { position: fixed; inset: 0; background: rgba(11,18,32,.88); display: flex;
+  align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+#onboard.hidden { display: none; }
+.ob-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; max-width: 580px; }
+.ob-card h2 { font-size: 15px; margin-bottom: 10px; }
+.ob-card ol { margin: 0 0 14px 18px; display: grid; gap: 8px; font-size: 12px; color: var(--muted); }
+.ob-card b { color: var(--fg); }
+#btn-ob { min-height: 44px; padding: 8px 16px; background: var(--flow); color: #0B1220;
+  border: 0; border-radius: 6px; cursor: pointer; font-weight: 700; font-family: var(--sans); }
+#btn-ob:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -73,6 +103,34 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-s
   <div class="badges">
     <span class="badge demo" id="demo-badge">DEMO DATA · 静态屏（批 5 接真数据）</span>
     <span class="badge stale" id="stale-badge">STALE · 数据源断开</span>
+  </div>
+
+  <div id="intro">
+    <h1>concurrent-llm-gateway · 治理实时视图</h1>
+    <p>这一页把网关的四道闸（限流 / 熔断 / 舱壁 / 预算）画成一套血管系统——<b>每个发光的东西都对应一个真实网关事件</b>，不是装饰动画。对照下方图例看。</p>
+  </div>
+
+  <div id="legend" aria-label="图例：画面元素对照含义">
+    <div class="li"><span class="sw flow"></span>绿色流动粒子 = 放行的请求（真实 SSE 事件驱动）</div>
+    <div class="li"><span class="sw ring-c"></span>血管口绿环 = 熔断器 CLOSED（放行）</div>
+    <div class="li"><span class="sw ring-o"></span>红环+火花 = 熔断器 OPEN（拒绝，粒子撞环弹回）</div>
+    <div class="li"><span class="sw ring-w"></span>琥珀环 = HALF_OPEN（放一个探测请求试探）</div>
+    <div class="li"><span class="sw bulge"></span>琥珀色鼓胀 = 舱壁队列堆叠（该通道被堵死）</div>
+    <div class="li"><span class="sw valve"></span>最左脉冲竖线 = 限流器阀门（令牌桶开合）</div>
+    <div class="li"><span class="sw lampg"></span>顶栏灯 = 通道熔断状态 / 预算余量</div>
+    <div class="li"><span class="sw bullet"></span>右侧 bullet 条 = 治理指标 vs 上限（白竖线=目标线）</div>
+  </div>
+
+  <div id="onboard" role="dialog" aria-label="新手引导">
+    <div class="ob-card">
+      <h2>30 秒看懂这一页</h2>
+      <ol>
+        <li><b>中间五条血管 = 五个下游通道</b>（fast/slow/flaky/stall/dead）。绿流=请求在通过；某条血管入口变红环=该通道熔断器跳闸拒绝请求。</li>
+        <li><b>看三处动态</b>：stall 血管入口琥珀鼓胀=队列堵死；dead 血管红环=熔断；最左脉冲线=限流阀门在开合。</li>
+        <li><b>右侧 bullet 条</b>=预算/队列/延迟 vs 上限，白竖线是目标线；<b>顶栏灯</b>=各通道熔断状态一眼扫。</li>
+      </ol>
+      <button id="btn-ob" type="button">懂了，看画面</button>
+    </div>
   </div>
 
   <div id="alarm-strip" aria-label="通道告警灯排"></div>

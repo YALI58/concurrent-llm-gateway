@@ -101,12 +101,15 @@ function renderTelemetryStrips() {
     const row = document.createElement("div");
     row.className = "tstrip";
     row.dataset.channel = c;
+    const glossSt = ch.st === "OPEN" ? "拒绝中" : ch.st === "HALF_OPEN" ? "探测中" : "放行中";
+    const glossQ = ch.queue > 0 ? `队列堆叠 ${ch.queue}` : "队列空";
     row.innerHTML =
       `<span class="name">${c}</span>` +
       `<span><span class="k">breaker=</span>${ch.st}</span>` +
       `<span><span class="k">budget=</span>${state.budget}</span>` +
       `<span><span class="k">bulkhead=</span>${ch.queue}</span>` +
-      `<span><span class="k">p99=</span>${ch.p99}ms</span>`;
+      `<span><span class="k">p99=</span>${ch.p99}ms</span>` +
+      `<span class="gloss ${ch.st === "OPEN" ? "bad" : ""}">${glossSt} · ${glossQ}</span>`;
     el.appendChild(row);
   }
 }
@@ -173,8 +176,10 @@ function drawFrame() {
       ctx.beginPath(); ctx.arc(blocked ? ringX - 6 - Math.random() * 4 : px, cy + p.y, 2.5, 0, Math.PI * 2); ctx.fill();
       if (blocked && Math.random() < 0.1) sparks.push({ x: ringX - 6, y: cy, life: 12 });
     }
-    ctx.fillStyle = "#94A3B8"; ctx.font = "11px monospace";
-    ctx.fillText(ch, 12, cy + 4);
+    // 画布标注：通道名 + 状态词 + 队列（自解释，不用猜颜色含义）
+    ctx.fillStyle = s.st === "OPEN" ? "#EF4444" : s.st === "HALF_OPEN" ? "#D97706" : "#94A3B8";
+    ctx.font = "10px monospace";
+    ctx.fillText(`${ch} ${s.st}${s.queue > 0 ? " q" + s.queue : ""}`, 12, cy + 4);
   });
   sparks = sparks.filter((sp) => sp.life-- > 0);
   for (const sp of sparks) {
@@ -191,6 +196,16 @@ function loop() {
   drawFrame();
   if (!reduced) requestAnimationFrame(loop);
 }
+
+/* ---------- 新手引导（首访显示，localStorage 记住） ---------- */
+const onboard = $("onboard");
+if (localStorage.getItem("gw-onboard-done") === "1") {
+  onboard.classList.add("hidden");
+}
+$("btn-ob").addEventListener("click", () => {
+  localStorage.setItem("gw-onboard-done", "1");
+  onboard.classList.add("hidden");
+});
 
 /* ---------- 启动 ---------- */
 refreshStats();

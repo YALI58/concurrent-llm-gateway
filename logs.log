@@ -8,15 +8,15 @@
 
  :: Spring Boot ::                (v4.1.0)
 
-2026-12-25T19:11:40.773+08:00  INFO 75885 --- [           main] com.gateway.GatewayApplication           : Starting GatewayApplication using Java 17.0.20 with PID 75885 (/home/zxving/projects/concurrent-llm-gateway/target/concurrent-llm-gateway-0.1.0.jar started by zxving in /home/zxving/projects/concurrent-llm-gateway)
-2026-12-25T19:11:40.778+08:00  INFO 75885 --- [           main] com.gateway.GatewayApplication           : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T19:11:41.952+08:00  INFO 75885 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9200 (http)
-2026-12-25T19:11:41.967+08:00  INFO 75885 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-25T19:11:41.968+08:00  INFO 75885 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
-2026-12-25T19:11:41.996+08:00  INFO 75885 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1150 ms
-2026-12-25T19:11:42.150+08:00  INFO 75885 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
-2026-12-25T19:11:42.479+08:00  INFO 75885 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9200 (http) with context path '/'
-2026-12-25T19:11:42.500+08:00  INFO 75885 --- [           main] com.gateway.GatewayApplication           : Started GatewayApplication in 2.41 seconds (process running for 3.306)
-2026-12-25T19:11:57.274+08:00  INFO 75885 --- [nio-9200-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-25T19:11:57.275+08:00  INFO 75885 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-25T19:11:57.277+08:00  INFO 75885 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-25T20:50:49.572+08:00  INFO 139258 --- [           main] com.gateway.GatewayApplication           : Starting GatewayApplication using Java 17.0.20 with PID 139258 (/home/zxving/projects/concurrent-llm-gateway/target/concurrent-llm-gateway-0.1.0.jar started by zxving in /home/zxving/projects/concurrent-llm-gateway)
+2026-12-25T20:50:49.580+08:00  INFO 139258 --- [           main] com.gateway.GatewayApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T20:50:50.799+08:00  INFO 139258 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9200 (http)
+2026-12-25T20:50:50.817+08:00  INFO 139258 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T20:50:50.818+08:00  INFO 139258 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-25T20:50:50.854+08:00  INFO 139258 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1190 ms
+2026-12-25T20:50:51.009+08:00  INFO 139258 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-25T20:50:51.381+08:00  INFO 139258 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9200 (http) with context path '/'
+2026-12-25T20:50:51.404+08:00  INFO 139258 --- [           main] com.gateway.GatewayApplication           : Started GatewayApplication in 2.497 seconds (process running for 3.174)
+2026-12-25T20:50:51.448+08:00  INFO 139258 --- [nio-9200-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T20:50:51.449+08:00  INFO 139258 --- [nio-9200-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T20:50:51.451+08:00  INFO 139258 --- [nio-9200-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
