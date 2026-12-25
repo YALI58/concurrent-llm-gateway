@@ -106,28 +106,28 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-s
   </div>
 
   <div id="intro">
-    <h1>concurrent-llm-gateway · 治理实时视图</h1>
-    <p>这一页把网关的四道闸（限流 / 熔断 / 舱壁 / 预算）画成一套血管系统——<b>每个发光的东西都对应一个真实网关事件</b>，不是装饰动画。对照下方图例看。</p>
+    <h1>concurrent-llm-gateway · 网关实时体检表</h1>
+    <p>这一页回答三个问题：<b>哪些通道在正常干活、哪些被停掉了、预算还剩多少</b>。画成一套血管——每个发光的东西都对应一个真实发生的事件，不是装饰动画。对照下面图例看。</p>
   </div>
 
   <div id="legend" aria-label="图例：画面元素对照含义">
-    <div class="li"><span class="sw flow"></span>绿色流动粒子 = 放行的请求（真实 SSE 事件驱动）</div>
-    <div class="li"><span class="sw ring-c"></span>血管口绿环 = 熔断器 CLOSED（放行）</div>
-    <div class="li"><span class="sw ring-o"></span>红环+火花 = 熔断器 OPEN（拒绝，粒子撞环弹回）</div>
-    <div class="li"><span class="sw ring-w"></span>琥珀环 = HALF_OPEN（放一个探测请求试探）</div>
-    <div class="li"><span class="sw bulge"></span>琥珀色鼓胀 = 舱壁队列堆叠（该通道被堵死）</div>
-    <div class="li"><span class="sw valve"></span>最左脉冲竖线 = 限流器阀门（令牌桶开合）</div>
-    <div class="li"><span class="sw lampg"></span>顶栏灯 = 通道熔断状态 / 预算余量</div>
-    <div class="li"><span class="sw bullet"></span>右侧 bullet 条 = 治理指标 vs 上限（白竖线=目标线）</div>
+    <div class="li"><span class="sw flow"></span>绿点往前流 = 请求正被放行（请求流 / request flow）</div>
+    <div class="li"><span class="sw ring-c"></span>管口绿环 = 这条通道正在营业（熔断器闭合 / CLOSED）</div>
+    <div class="li"><span class="sw ring-o"></span>红环带火花 = 这条通道被停了，新请求被弹回（熔断器打开 / OPEN）</div>
+    <div class="li"><span class="sw ring-w"></span>琥珀环 = 放一个请求进去试试能不能恢复（半开 / HALF_OPEN）</div>
+    <div class="li"><span class="sw bulge"></span>管口鼓包 = 太多请求堵在这儿，通道卡死了（舱壁队列 / bulkhead queue）</div>
+    <div class="li"><span class="sw valve"></span>最左脉冲竖线 = 入口收费站，一开一合控制放进多少（限流器 / token bucket）</div>
+    <div class="li"><span class="sw lampg"></span>顶栏一排灯 = 每条通道现在通不通，最后一盏是预算剩多少（状态灯 / budget）</div>
+    <div class="li"><span class="sw bullet"></span>右边横条 = 每项指标跟上限比，白竖线是要守到的目标（目标线 / target）</div>
   </div>
 
   <div id="onboard" role="dialog" aria-label="新手引导">
     <div class="ob-card">
       <h2>30 秒看懂这一页</h2>
       <ol>
-        <li><b>中间五条血管 = 五个下游通道</b>（fast/slow/flaky/stall/dead）。绿流=请求在通过；某条血管入口变红环=该通道熔断器跳闸拒绝请求。</li>
-        <li><b>看三处动态</b>：stall 血管入口琥珀鼓胀=队列堵死；dead 血管红环=熔断；最左脉冲线=限流阀门在开合。</li>
-        <li><b>右侧 bullet 条</b>=预算/队列/延迟 vs 上限，白竖线是目标线；<b>顶栏灯</b>=各通道熔断状态一眼扫。</li>
+        <li><b>中间五条血管 = 五个下游服务</b>（名字写在每条血管左边）。绿点在流=请求正常通过；某条血管口变红=这个服务被暂停服务、新请求被弹回。</li>
+        <li><b>看三处动态就够</b>：哪条血管口鼓包=那条堵死了；哪条血管口红环=那条被停了；最左竖线一闪一闪=收费站在控制放进多少请求。</li>
+        <li><b>右边横条</b>=预算/排队/延迟跟上限比（白竖线=目标）；<b>顶栏灯</b>=每条通道通不通，一眼扫完。</li>
       </ol>
       <button id="btn-ob" type="button">懂了，看画面</button>
     </div>

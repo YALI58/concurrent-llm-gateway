@@ -69,7 +69,7 @@ try {
     ok("新手引导（已记住关闭状态）");
   }
   const gloss = await page.$eval('#telemetry-strips .tstrip .gloss', (el) => el.textContent);
-  /放行中|拒绝中|探测中/.test(gloss) ? ok(`白话 gloss：${gloss}`) : bad("白话 gloss", gloss);
+  /正常放行|被停|试探/.test(gloss) ? ok(`白话 gloss：${gloss}`) : bad("白话 gloss", gloss);
 
   // signature 三元组 ≥3 处 DOM
   const triples = await page.evaluate(() => ({

@@ -84,6 +84,7 @@ function renderAlarmStrip() {
     const lamp = document.createElement("span");
     lamp.className = "lamp " + stateClass(st);
     lamp.dataset.channel = c;
+    lamp.title = st === "OPEN" ? "这条通道被停，请求弹回" : st === "HALF_OPEN" ? "试探能否恢复" : "这条通道正常";
     lamp.innerHTML = `<span class="dot"></span><span class="txt">${c}</span><span class="st">${st}</span>`;
     el.appendChild(lamp);
   }
@@ -101,15 +102,16 @@ function renderTelemetryStrips() {
     const row = document.createElement("div");
     row.className = "tstrip";
     row.dataset.channel = c;
-    const glossSt = ch.st === "OPEN" ? "拒绝中" : ch.st === "HALF_OPEN" ? "探测中" : "放行中";
-    const glossQ = ch.queue > 0 ? `队列堆叠 ${ch.queue}` : "队列空";
+    // explain-plain-first：人话 gloss 放最前，mono 三元组（signature）放后面
+    const glossSt = ch.st === "OPEN" ? "被停·请求弹回" : ch.st === "HALF_OPEN" ? "试探能否恢复" : "正常放行";
+    const glossQ = ch.queue > 0 ? `堵了 ${ch.queue} 个` : "没排队";
     row.innerHTML =
       `<span class="name">${c}</span>` +
+      `<span class="gloss ${ch.st === "OPEN" ? "bad" : ""}">${glossSt} · ${glossQ}</span>` +
       `<span><span class="k">breaker=</span>${ch.st}</span>` +
       `<span><span class="k">budget=</span>${state.budget}</span>` +
       `<span><span class="k">bulkhead=</span>${ch.queue}</span>` +
-      `<span><span class="k">p99=</span>${ch.p99}ms</span>` +
-      `<span class="gloss ${ch.st === "OPEN" ? "bad" : ""}">${glossSt} · ${glossQ}</span>`;
+      `<span><span class="k">p99=</span>${ch.p99}ms</span>`;
     el.appendChild(row);
   }
 }
@@ -176,10 +178,11 @@ function drawFrame() {
       ctx.beginPath(); ctx.arc(blocked ? ringX - 6 - Math.random() * 4 : px, cy + p.y, 2.5, 0, Math.PI * 2); ctx.fill();
       if (blocked && Math.random() < 0.1) sparks.push({ x: ringX - 6, y: cy, life: 12 });
     }
-    // 画布标注：通道名 + 状态词 + 队列（自解释，不用猜颜色含义）
+    // 画布标注（explain-plain-first：人话在前，术语不进画布）
+    const plain = s.st === "OPEN" ? "被停" : s.st === "HALF_OPEN" ? "试探中" : "正常";
     ctx.fillStyle = s.st === "OPEN" ? "#EF4444" : s.st === "HALF_OPEN" ? "#D97706" : "#94A3B8";
     ctx.font = "10px monospace";
-    ctx.fillText(`${ch} ${s.st}${s.queue > 0 ? " q" + s.queue : ""}`, 12, cy + 4);
+    ctx.fillText(`${ch} ${plain}${s.queue > 0 ? " · 堵了" + s.queue : ""}`, 12, cy + 4);
   });
   sparks = sparks.filter((sp) => sp.life-- > 0);
   for (const sp of sparks) {
