@@ -1,0 +1,17 @@
+# concurrent-llm-gateway 配置 · Java 17 / Spring Boot 4.1 · 靶: 本机 9200，mock 下游不烧真 token
+server:
+  port: 9200
+
+gateway:
+  rate-capacity: 50
+  rate-refill-per-second: 50
+  breaker-window: 20
+  breaker-threshold: 0.5
+  breaker-open-ms: 5000
+  half-open-probe-limit: 1
+  bulkhead-core: 4
+  bulkhead-queue-cap: 64
+  budget-daily: 100000
+  call-timeout-ms: 5000
+  retry-max-attempts: 3
+  retry-base-ms: 100
