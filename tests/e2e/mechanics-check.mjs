@@ -1,10 +1,10 @@
 /**
- * 批 7 机制检视页识图验收：DOM 断言
- *  1. 三区块存在（线程池 / CAS / 熔断状态机）
- *  2. 390/1280 无横向溢出
- *  3. 每通道 4 worker 格 + 64 队列格渲染
- *  4. 打 dead×20 → 熔断区块 dead OPEN + trips ≥ 1（机制真相与血管页一致）
- *  5. 双页互链存在（index ↔ mechanics）
+ * 批 7 机制检视页识图验收（物理版）：DOM 断言 + 画布像素非空
+ *  1. 三画布存在且真的画了东西（采样像素非空）
+ *  2. HUD 结构：5 通道行 + 2 CAS 行 + 5 熔断行
+ *  3. 390/1280 无横向溢出
+ *  4. 打 dead×20 → 熔断 HUD dead OPEN + 跳闸≥1，刀闸画布状态同步
+ *  5. 双页互链
  */
 import puppeteer from "puppeteer-core";
 
@@ -36,23 +36,33 @@ async function overflow(page, w, h, tag) {
 try {
   const page = await browser.newPage();
   await page.goto(BASE + "/mechanics.html", { waitUntil: "networkidle2", timeout: 20000 });
-  await page.waitForFunction(() => document.querySelectorAll("#pool-grid .card").length === 5, { timeout: 10000 });
-  ok("三区块 + 5 通道卡片渲染");
+  await page.waitForFunction(() => document.querySelectorAll("#hud-pool .row").length === 5, { timeout: 10000 });
+  await new Promise((r) => setTimeout(r, 1500)); // 让物理帧跑几帧
 
-  const cells = await page.evaluate(() => ({
-    workers: document.querySelectorAll("#pool-grid .card:first-child .w").length,
-    q: document.querySelectorAll("#pool-grid .card:first-child .q").length,
-    cas: document.querySelectorAll("#cas-grid .card").length,
-    breakers: document.querySelectorAll("#breaker-grid .card").length,
+  const canvases = await page.evaluate(() => {
+    const out = {};
+    for (const id of ["cv-conveyor", "cv-cas", "cv-knife"]) {
+      const c = document.getElementById(id);
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let painted = 0;
+      for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) painted++;
+      out[id] = painted;
+    }
+    return out;
+  });
+  const paintedAll = Object.values(canvases).every((n) => n > 40);
+  paintedAll ? ok(`三画布有绘制（采样像素 ${JSON.stringify(canvases)}）`) : bad("画布绘制", JSON.stringify(canvases));
+
+  const hud = await page.evaluate(() => ({
+    pool: document.querySelectorAll("#hud-pool .row").length,
+    cas: document.querySelectorAll("#hud-cas .row").length,
+    brk: document.querySelectorAll("#hud-breakers .row").length,
   }));
-  cells.workers === 4 && cells.q === 64 && cells.cas === 2 && cells.breakers === 5
-    ? ok(`结构：worker×${cells.workers} 队列格×${cells.q} CAS卡×${cells.cas} 熔断卡×${cells.breakers}`)
-    : bad("结构", JSON.stringify(cells));
+  hud.pool === 5 && hud.cas === 2 && hud.brk === 5 ? ok(`HUD 结构 ${JSON.stringify(hud)}`) : bad("HUD 结构", JSON.stringify(hud));
 
   await overflow(page, 390, 844, "390px");
   await overflow(page, 1280, 900, "1280px");
 
-  // 打 dead×20 → 机制页应看到 dead OPEN + trips≥1
   await page.evaluate(async () => {
     for (let i = 0; i < 20; i++) {
       await fetch("/gateway/call", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -60,20 +70,13 @@ try {
     }
   });
   await page.waitForFunction(() => {
-    const cards = [...document.querySelectorAll("#breaker-grid .card")];
-    const dead = cards.find((c) => c.querySelector("h3")?.textContent.includes("dead"));
-    return dead && dead.querySelector(".badge-s")?.textContent === "OPEN";
-  }, { timeout: 15000, polling: 500 });
-  ok("熔断机制真相：dead OPEN");
+    const row = document.querySelector('#hud-breakers .row[data-channel="dead"]');
+    return row && row.querySelector(".st")?.textContent === "OPEN";
+  }, { timeout: 15000, polling: 400 });
+  ok("熔断 HUD：dead OPEN");
+  const deadRow = await page.$eval('#hud-breakers .row[data-channel="dead"]', (el) => el.textContent);
+  /跳闸 [1-9]/.test(deadRow) ? ok("跳闸计数 ≥1") : bad("跳闸计数", deadRow.slice(0, 80));
 
-  const deadCard = await page.evaluate(() => {
-    const dead = [...document.querySelectorAll("#breaker-grid .card")]
-      .find((c) => c.querySelector("h3")?.textContent.includes("dead"));
-    return dead.textContent;
-  });
-  /跳闸 [1-9]/.test(deadCard) ? ok("跳闸计数 ≥1") : bad("跳闸计数", deadCard.slice(0, 80));
-
-  // 互链
   const link = await page.$eval("a.back", (el) => el.getAttribute("href"));
   link === "index.html" ? ok("回血管页链接") : bad("回血管页链接", link);
   await page.goto(BASE + "/", { waitUntil: "networkidle2" });

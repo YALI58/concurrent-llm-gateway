@@ -14,23 +14,16 @@ h1 { font-size: 16px; margin: 6px 0 4px; }
 .sub { color: var(--muted); font-size: 12px; margin-bottom: var(--gap); }
 section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; margin-bottom: var(--gap); }
-section h2 { font-size: 13px; margin-bottom: 4px; }
-section .plain { color: var(--muted); font-size: 11px; margin-bottom: 10px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.card { border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
-.card h3 { font-size: 12px; margin-bottom: 6px; font-family: var(--mono); }
-.workers { display: flex; gap: 4px; margin-bottom: 6px; }
-.w { width: 16px; height: 16px; border-radius: 3px; background: #0B1220; border: 1px solid var(--border); }
-.w.on { background: var(--flow); border-color: var(--flow); }
-.qgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-bottom: 6px; }
-.q { height: 8px; border-radius: 2px; background: #0B1220; border: 1px solid var(--border); }
-.q.on { background: var(--warn); border-color: var(--warn); }
-.kv { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.kv b { color: var(--fg); font-weight: 600; }
-.badge-s { font-family: var(--mono); font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); margin-left: 6px; }
-.badge-s.closed { color: var(--flow); border-color: var(--flow); }
-.badge-s.open { color: var(--alarm); border-color: var(--alarm); }
-.badge-s.half { color: var(--warn); border-color: var(--warn); }
+section h2 { font-size: 13px; margin-bottom: 3px; }
+section .plain { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+canvas { width: 100%; display: block; border-radius: 6px; background: #0B1220; margin-bottom: 8px; }
+.hud { font-family: var(--mono); font-size: 11px; color: var(--muted); display: grid; gap: 3px; }
+.hud .row { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.hud .row b { color: var(--fg); }
+.hud .st { font-weight: 700; }
+.hud .st.open { color: var(--alarm); }
+.hud .st.half { color: var(--warn); }
+.hud .st.closed { color: var(--flow); }
 .err { color: var(--alarm); font-size: 12px; min-height: 16px; }
 </style>
 </head>
@@ -38,25 +31,28 @@ section .plain { color: var(--muted); font-size: 11px; margin-bottom: 10px; }
 <div class="wrap">
   <a class="back" href="index.html">← 回血管实验室（看后果）</a>
   <h1>并发机制检视器 · JVM 里到底发生了什么</h1>
-  <div class="sub">上一页看的是<b>后果</b（流快流慢、堵没堵、弹没弹回）；这一页看的是<b>机制</b：几个 worker 线程在干活、64 格队列占了几格、CAS 抢了几次才成功、熔断状态机跳了几次闸。</div>
+  <div class="sub">血管页看<b>后果</b；这一页看<b>机制</b——工人怎么取活、排队怎么堵、抢值怎么冲撞、闸刀怎么跳。</div>
   <div class="err" id="err"></div>
 
   <section id="pool-section">
-    <h2>① 线程池与队列（舱壁隔离的实现体）</h2>
-    <div class="plain">每个通道有 4 个 worker（亮绿方块=正在干活）+ 一个 64 格排队槽（亮琥珀格=有请求在排队）。队列排满时新请求会被直接拒绝，拒绝数会涨。</div>
-    <div class="grid" id="pool-grid"></div>
+    <h2>① 工人与传送带（线程池 + 排队槽）</h2>
+    <div class="plain">每条通道 4 个工人（左端抽动的臂=正在干活），64 格传送带上滑的是排队的请求；传送带满了新请求会被直接弹飞（被拒）。</div>
+    <canvas id="cv-conveyor" width="1200" height="320"></canvas>
+    <div class="hud" id="hud-pool"></div>
   </section>
 
   <section id="cas-section">
-    <h2>② 无锁 CAS 争用（限流器 / 预算账本）</h2>
-    <div class="plain">两个原语都不用锁，用「比较并交换」抢同一个数：抢成功=通过，抢失败=重试一次。「CAS 重试」涨得越快，说明同时抢的线程越多——这就是竞争强度。</div>
-    <div class="grid" id="cas-grid"></div>
+    <h2>② CAS 争夺场（无锁争用）</h2>
+    <div class="plain">不用锁的两个原语，靠「比较并交换」抢中间那块值石：抢到的绿光吸收、抢输的被弹回去重来。弹开的球越多，说明同时抢的线程越凶。</div>
+    <canvas id="cv-cas" width="1200" height="180"></canvas>
+    <div class="hud" id="hud-cas"></div>
   </section>
 
   <section id="breaker-section">
-    <h2>③ 熔断状态机转换（每条通道）</h2>
-    <div class="plain">跳闸=这条通道被停（请求直接弹回）；试探=停了一会儿放一个请求试能不能恢复；恢复=探成功后重新营业。失败窗口=最近 20 次里失败了几次（过半就跳闸）。</div>
-    <div class="grid" id="breaker-grid"></div>
+    <h2>③ 熔断闸刀（状态机）</h2>
+    <div class="plain">跳闸=刀闸砸下断电、请求被弹回；闭闸=抬起、电流流动；半开=刀闸悬空抖动、放一个探测请求试能不能恢复。</div>
+    <canvas id="cv-knife" width="1200" height="200"></canvas>
+    <div class="hud" id="hud-breakers"></div>
   </section>
 </div>
 <script src="mechanics.js"></script>
