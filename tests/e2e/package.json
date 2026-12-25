@@ -1,0 +1,11 @@
+{
+  "name": "concurrent-llm-gateway-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "node ui-static-check.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

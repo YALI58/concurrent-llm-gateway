@@ -1,0 +1,17 @@
+/* tokens.css — 设计令牌唯一来源（SIGNATURE DNA）；组件内裸 hex 即缺陷 */
+:root {
+  --bg: #0F172A;
+  --card: #1B2336;
+  --fg: #F8FAFC;
+  --muted: #94A3B8;
+  --flow: #22C55E;
+  --alarm: #EF4444;
+  --warn: #D97706;
+  --border: #475569;
+  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --sans: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --radius: 8px;
+  --gap: 12px;
+  --rail-w: 280px;
+  --strip-h: 48px;
+}

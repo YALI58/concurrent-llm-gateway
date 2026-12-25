@@ -8,14 +8,15 @@
 
  :: Spring Boot ::                (v4.1.0)
 
-2026-12-25T18:25:15.596+08:00  INFO 43127 --- [           main] com.gateway.GatewayApplication           : Starting GatewayApplication using Java 17.0.20 with PID 43127 (/home/zxving/projects/concurrent-llm-gateway/target/concurrent-llm-gateway-0.1.0.jar started by zxving in /home/zxving/projects/concurrent-llm-gateway)
-2026-12-25T18:25:15.600+08:00  INFO 43127 --- [           main] com.gateway.GatewayApplication           : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T18:25:16.724+08:00  INFO 43127 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9200 (http)
-2026-12-25T18:25:16.737+08:00  INFO 43127 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-25T18:25:16.738+08:00  INFO 43127 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
-2026-12-25T18:25:16.772+08:00  INFO 43127 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1102 ms
-2026-12-25T18:25:17.249+08:00  INFO 43127 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9200 (http) with context path '/'
-2026-12-25T18:25:17.263+08:00  INFO 43127 --- [           main] com.gateway.GatewayApplication           : Started GatewayApplication in 2.436 seconds (process running for 3.083)
-2026-12-25T18:25:27.243+08:00  INFO 43127 --- [nio-9200-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-25T18:25:27.243+08:00  INFO 43127 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-25T18:25:27.244+08:00  INFO 43127 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-25T18:56:22.293+08:00  INFO 65633 --- [           main] com.gateway.GatewayApplication           : Starting GatewayApplication using Java 17.0.20 with PID 65633 (/home/zxving/projects/concurrent-llm-gateway/target/concurrent-llm-gateway-0.1.0.jar started by zxving in /home/zxving/projects/concurrent-llm-gateway)
+2026-12-25T18:56:22.298+08:00  INFO 65633 --- [           main] com.gateway.GatewayApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T18:56:23.303+08:00  INFO 65633 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9200 (http)
+2026-12-25T18:56:23.316+08:00  INFO 65633 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T18:56:23.317+08:00  INFO 65633 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-25T18:56:23.357+08:00  INFO 65633 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 999 ms
+2026-12-25T18:56:23.508+08:00  INFO 65633 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-25T18:56:23.833+08:00  INFO 65633 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9200 (http) with context path '/'
+2026-12-25T18:56:23.851+08:00  INFO 65633 --- [           main] com.gateway.GatewayApplication           : Started GatewayApplication in 2.132 seconds (process running for 2.66)
+2026-12-25T18:56:36.876+08:00  INFO 65633 --- [nio-9200-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25T18:56:36.877+08:00  INFO 65633 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-25T18:56:36.880+08:00  INFO 65633 --- [nio-9200-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
