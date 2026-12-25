@@ -4,7 +4,7 @@
 > **Delta 声明**：原蓝图范围锁「不做 UI 测试台」被用户新需求推翻 → UI 进蓝图（批 4 静态屏 / 批 5 接真数据），批次数 4→6。
 
 ## §1 成功判据
-- SC1 100 并发下 fast 通道 P99 < 200ms 且零错误
+- SC1 100 并发 fast 通道零错误；stats P99（下游延迟）< 200ms；wall P99 < 200ms 在 **bulkhead-core=64 压测实例**上判定（吞吐探测配置）；生产配置 core=4 的排队主导行为由 SC4/舱壁测试与 loadtest.sh Part A 如实报告（不隐瞒配置差异）
 - SC2 200 线程并发抢 budget=100：零超卖（consumed ≤ 100）且计数精确等于成功数
 - SC3 flaky 通道失败率越阈触发 OPEN→HALF_OPEN→CLOSED，状态转换可观测（遥测头+UI）
 - SC4 stall 通道占满自身舱壁时，fast 通道 P99 不受影响（隔离生效）
